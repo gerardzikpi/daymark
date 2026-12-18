@@ -105,6 +105,8 @@ def create_app(test_config=None):
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "").lower()
+        in {"1", "true", "yes"},
         PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 30,
     )
     if test_config:
@@ -337,9 +339,3 @@ def create_app(test_config=None):
 
 
 app = create_app()
-
-
-if __name__ == "__main__":
-    from waitress import serve
-
-    serve(app, host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
