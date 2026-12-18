@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create account" if mode == "signup" else "Log in" }}{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR DAY, IN GOOD ORDER</div>
+    <h1>Make room for<br><em>what matters.</em></h1>
+    <p>Keep the small things in sight, so you can focus on the big things ahead.</p>
+    <div class="auth-note"><span class="note-icon">✳</span><span>Less noise.<br><strong>More done.</strong></span></div>
+  </div>
+  <div class="auth-card">
+    <div class="card-kicker">{{ "GET STARTED" if mode == "signup" else "WELCOME BACK" }}</div>
+    <h2>{{ "Create your account" if mode == "signup" else "Good to see you." }}</h2>
+    <p class="card-subtitle">{{ "Your lists, ready whenever you are." if mode == "signup" else "Pick up right where you left off." }}</p>
+    <form method="post" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required maxlength="254">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" placeholder="{{ 'At least 8 characters' if mode == 'signup' else 'Your password' }}" required>
+      {% if mode == "signup" %}<span class="field-hint">Use at least 8 characters.</span>{% endif %}
+      <button class="button button-primary auth-submit" type="submit">{{ "Create account" if mode == "signup" else "Log in" }} <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="auth-switch">
+      {% if mode == "signup" %}Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+      {% else %}New to Daymark? <a href="{{ url_for('signup') }}">Create an account</a>{% endif %}
+    </div>
+    <div class="privacy-note"><span aria-hidden="true">⌑</span> Your lists are private and only visible to you.</div>
+  </div>
+</section>
+{% endblock %}

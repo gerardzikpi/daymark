@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ todo_list.name }}{% endblock %}
+{% block content %}
+<section class="detail-page">
+  <a class="back-link" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> All lists</a>
+  <div class="detail-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR LIST</div>
+      <h1>{{ todo_list.name }}</h1>
+      <p class="heading-subtitle">{{ todo_list.open_count }} open {{ "item" if todo_list.open_count == 1 else "items" }} · {{ todo_list.items|length }} total</p>
+    </div>
+    <details class="list-menu">
+      <summary aria-label="List options">···</summary>
+      <div class="menu-popover">
+        <form action="{{ url_for('rename_list', list_id=todo_list.id) }}" method="post" class="rename-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="rename-{{ todo_list.id }}">Rename list</label>
+          <div class="inline-form"><input id="rename-{{ todo_list.id }}" name="name" value="{{ todo_list.name }}" maxlength="120" required><button type="submit" class="mini-button">Save</button></div>
+        </form>
+        <form action="{{ url_for('delete_list', list_id=todo_list.id) }}" method="post" onsubmit="return confirm('Delete this list and all its items? This cannot be undone.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="menu-delete" type="submit">Delete list</button>
+        </form>
+      </div>
+    </details>
+  </div>
+
+  <form class="add-item-form" action="{{ url_for('create_item', list_id=todo_list.id) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <span class="add-mark" aria-hidden="true">＋</span>
+    <label class="sr-only" for="item-text">Add an item</label>
+    <input id="item-text" name="text" type="text" placeholder="What needs doing?" maxlength="500" required>
+    <button class="button button-primary" type="submit">Add item <span aria-hidden="true">→</span></button>
+  </form>
+
+  {% if todo_list.items %}
+    <div class="items-panel">
+      <div class="items-label"><span>TO DO</span><span>{{ todo_list.open_count }} LEFT</span></div>
+      <ul class="item-list">
+        {% for item in todo_list.items %}
+          <li class="todo-row {{ 'is-done' if item.is_done else '' }}">
+            <form action="{{ url_for('toggle_item', item_id=item.id) }}" method="post" class="toggle-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="check-button" type="submit" aria-label="{{ 'Mark as not done' if item.is_done else 'Mark as done' }}"><span>✓</span></button>
+            </form>
+            <form action="{{ url_for('edit_item', item_id=item.id) }}" method="post" class="edit-item-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label class="sr-only" for="edit-{{ item.id }}">Edit item</label>
+              <input id="edit-{{ item.id }}" name="text" value="{{ item.text }}" maxlength="500" aria-label="Item text">
+              <button class="save-edit" type="submit" aria-label="Save item text">Save</button>
+            </form>
+            <form action="{{ url_for('delete_item', item_id=item.id) }}" method="post" class="delete-item-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="delete-item" type="submit" aria-label="Delete {{ item.text }}">×</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% else %}
+    <div class="empty-state item-empty"><div class="empty-illustration"><span>✓</span><i></i></div><h3>A fresh start.</h3><p>Add your first item above. You’ve got this.</p></div>
+  {% endif %}
+  <p class="detail-footnote"><span>✳</span> Progress is progress, no matter the pace.</p>
+</section>
+{% endblock %}

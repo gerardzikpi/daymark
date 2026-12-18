@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Your lists{% endblock %}
+{% block content %}
+<section class="dashboard">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR PERSONAL SPACE</div>
+      <h1>Good things,<br><em>in progress.</em></h1>
+      <p class="heading-subtitle">A clear list is a kind place to start.</p>
+    </div>
+    <div class="heading-art" aria-hidden="true"><div class="art-sun"></div><div class="art-line art-line-one"></div><div class="art-line art-line-two"></div><div class="art-spark">✳</div></div>
+  </div>
+
+  <section class="create-panel">
+    <div class="create-panel-copy"><span class="create-icon">＋</span><div><h2>Start a new list</h2><p>Give your next idea a place to land.</p></div></div>
+    <form class="create-form" action="{{ url_for('create_list') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="sr-only" for="list-name">List name</label>
+      <input id="list-name" name="name" type="text" placeholder="e.g. Weekend plans" maxlength="120" required>
+      <button class="button button-primary" type="submit">Create list <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+
+  <div class="section-heading"><div><span class="section-kicker">YOUR COLLECTION</span><h2>Your lists <span class="count-pill">{{ lists|length }}</span></h2></div><span class="section-aside">Made for your kind of day</span></div>
+  {% if lists %}
+    <div class="list-grid">
+      {% for todo_list in lists %}
+        <a class="list-card list-accent-{{ loop.index0 % 4 }}" href="{{ url_for('list_detail', list_id=todo_list.id) }}">
+          <div class="list-card-top"><span class="list-card-icon">{{ ["✳", "◒", "⌁", "✦"][loop.index0 % 4] }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <h3>{{ todo_list.name }}</h3>
+          <div class="list-card-bottom"><span>{{ todo_list.open_count }} open {{ "item" if todo_list.open_count == 1 else "items" }}</span><span class="progress-dots"><i></i><i></i><i></i></span></div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><div class="empty-illustration"><span>✳</span><i></i></div><h3>Your next chapter starts here.</h3><p>Create a list above and start turning thoughts into done.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
