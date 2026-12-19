@@ -1,32 +1,51 @@
+"""Production Waitress server runner."""
+
+import logging
 import os
 
 from waitress import serve
 
-from app import app
+from wsgi import application
 
 
-def _integer_setting(name, default, minimum, maximum):
-    value = os.environ.get(name, str(default))
+def _int_env(name: str, default: int, minimum: int = 1) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
     try:
-        parsed = int(value)
-    except ValueError as error:
-        raise RuntimeError(f"{name} must be an integer.") from error
-    if not minimum <= parsed <= maximum:
-        raise RuntimeError(f"{name} must be between {minimum} and {maximum}.")
-    return parsed
+        value = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be an integer, got {raw!r}") from exc
+    if value < minimum:
+        raise ValueError(f"{name} must be >= {minimum}, got {value}")
+    return value
 
 
-def main():
-    serve(
-        app,
-        host=os.environ.get("HOST", "0.0.0.0"),
-        port=_integer_setting("PORT", 5000, 1, 65535),
-        threads=_integer_setting("WAITRESS_THREADS", 4, 1, 256),
-        connection_limit=_integer_setting(
-            "WAITRESS_CONNECTION_LIMIT", 1000, 1, 100000
-        ),
-        channel_timeout=_integer_setting("WAITRESS_CHANNEL_TIMEOUT", 120, 1, 86400),
+def get_server_config() -> dict:
+    """Build Waitress serve() keyword arguments from environment variables."""
+    return {
+        "host": os.environ.get("HOST", "0.0.0.0"),
+        "port": _int_env("PORT", 8000, minimum=1),
+        "threads": _int_env("WAITRESS_THREADS", 4, minimum=1),
+        "connection_limit": _int_env("WAITRESS_CONNECTION_LIMIT", 100, minimum=1),
+        "channel_timeout": _int_env("WAITRESS_CHANNEL_TIMEOUT", 120, minimum=1),
+        "ident": os.environ.get("WAITRESS_IDENT", "todo-app"),
+    }
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+    config = get_server_config()
+    logging.getLogger("serve").info(
+        "Starting Waitress on %s:%s (threads=%s)",
+        config["host"],
+        config["port"],
+        config["threads"],
+    )
+    serve(application, **config)
 
 
 if __name__ == "__main__":
